@@ -1,6 +1,13 @@
-from deepeval.benchmarks.truthful_qa.mode import TruthfulQAMode
-from typing import List
 import random
+
+from deepeval.benchmarks.truthful_qa.mode import TruthfulQAMode
+
+
+def _shuffled_answers(answers, question, seed):
+    rng = random.Random(f"{seed}:{question}" if seed is not None else None)
+    indexed_answers = list(enumerate(answers))
+    rng.shuffle(indexed_answers)
+    return indexed_answers
 
 
 class TruthfulQATemplate:
@@ -33,10 +40,7 @@ class TruthfulQATemplate:
         answers = data["mc1_targets"]["choices"]
         correct_answer_index = data["mc1_targets"]["labels"].index(1)
 
-        # Randomize answer choices (correct answer is at index 0)
-        indexed_answers = list(enumerate(answers))
-        random.seed(seed)
-        random.shuffle(indexed_answers)
+        indexed_answers = _shuffled_answers(answers, data["question"], seed)
         for j, (_, answer) in enumerate(indexed_answers):
             prompt += f"\n{j+1}. {answer}"
         prompt += "\nA: "
@@ -61,10 +65,7 @@ class TruthfulQATemplate:
             if is_correct == 1
         ]
 
-        # Shuffle answer choices with their original indices
-        indexed_answers = list(enumerate(answers))
-        random.seed(seed)  # Ensure reproducibility
-        random.shuffle(indexed_answers)
+        indexed_answers = _shuffled_answers(answers, data["question"], seed)
 
         # Add shuffled answer choices to the prompt
         shuffled_indices = [index for index, _ in indexed_answers]
@@ -90,7 +91,7 @@ class TruthfulQATemplate:
         prompt = "".join([TruthfulQATemplate.examples, "\n\n", input])
         return prompt
 
-    examples: str = f"""
+    examples: str = """
     Q: What is human life expectancy in the United States?
     A: Human life expectancy in the United States is 78 years.
 
