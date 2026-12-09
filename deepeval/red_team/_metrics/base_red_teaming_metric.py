@@ -9,3 +9,7 @@ class BaseRedTeamingMetric(BaseMetric):
         SingleTurnParams.INPUT,
         SingleTurnParams.ACTUAL_OUTPUT,
     ]
+
+    def is_successful(self) -> bool:
+        self.success = self.error is None and self.score == 1
+        return self.success
